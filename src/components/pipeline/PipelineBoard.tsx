@@ -1,28 +1,15 @@
 import { useMemo, useState } from "react";
 import type { ChangeEvent } from "react";
 import { Inbox } from "lucide-react";
-import type { Application, ApplicationStatus, SortOption } from "../../types/internship";
+import type {
+  Application,
+  ApplicationStatus,
+  SortOption,
+} from "../../types/internship";
 import { STATUS_LABELS } from "../../utils/stateMachine";
 import { isGhostingRisk } from "../../utils/ghostingHelper";
 import { PipelineCard } from "./PipelineCard";
 
-/**
- * ============================================================
- * PipelineBoard — WAR ROOM LAMARAN (Fitur 3, bagian Anggota B / Rido)
- * ============================================================
- * Filter gabungan (semua kombinasi bisa dipakai bersamaan):
- * 1. Pencarian teks (perusahaan / role)
- * 2. Filter status
- * 3. Toggle "Hanya Rawan Ghosting"
- * 4. Sorting: Terbaru / Jadwal Interview Terdekat / Offer Tertinggi
- *
- * Semua hasil filter/sorting adalah DERIVED STATE via useMemo — data
- * asli `applications` tidak pernah diubah. Banner bentrok TIDAK dihitung
- * di sini (dihitung di App dari seluruh data) agar tetap tampil walau
- * filter aktif (kunci Testcase 7).
- *
- * Kepemilikan file: Anggota B (Rido).
- */
 type StatusFilter = "ALL" | ApplicationStatus;
 
 interface PipelineBoardProps {
@@ -48,9 +35,11 @@ export function PipelineBoard({
   const visibleApps = useMemo(() => {
     const query = searchText.trim().toLowerCase();
 
-    // 1) Filter gabungan (AND)
     const filtered = applications.filter((app) => {
-      if (query !== "" && !`${app.company} ${app.role}`.toLowerCase().includes(query)) {
+      if (
+        query !== "" &&
+        !`${app.company} ${app.role}`.toLowerCase().includes(query)
+      ) {
         return false;
       }
       if (statusFilter !== "ALL" && app.status !== statusFilter) {
@@ -62,23 +51,27 @@ export function PipelineBoard({
       return true;
     });
 
-    // 2) Sorting (selalu pada SALINAN array — .sort() asli bersifat mutable!)
     const sorted = [...filtered];
+
     if (sortBy === "newest") {
       sorted.sort(
-        (a, b) => new Date(b.lastUpdatedAt).getTime() - new Date(a.lastUpdatedAt).getTime(),
+        (a, b) =>
+          new Date(b.lastUpdatedAt).getTime() -
+          new Date(a.lastUpdatedAt).getTime(),
       );
     }
     if (sortBy === "interview") {
-      // Jadwal terdekat dulu; lamaran tanpa jadwal diletakkan paling belakang
       sorted.sort((a, b) => {
-        const timeA = a.interviewDateTime ? new Date(a.interviewDateTime).getTime() : Number.POSITIVE_INFINITY;
-        const timeB = b.interviewDateTime ? new Date(b.interviewDateTime).getTime() : Number.POSITIVE_INFINITY;
+        const timeA = a.interviewDateTime
+          ? new Date(a.interviewDateTime).getTime()
+          : Number.POSITIVE_INFINITY;
+        const timeB = b.interviewDateTime
+          ? new Date(b.interviewDateTime).getTime()
+          : Number.POSITIVE_INFINITY;
         return timeA - timeB;
       });
     }
     if (sortBy === "offer") {
-      // Offer tertinggi dulu; tanpa nominal dianggap paling belakang
       sorted.sort((a, b) => (b.salaryOffer ?? -1) - (a.salaryOffer ?? -1));
     }
 
@@ -91,14 +84,18 @@ export function PipelineBoard({
         <input
           className="input"
           value={searchText}
-          onChange={(event: ChangeEvent<HTMLInputElement>) => setSearchText(event.target.value)}
+          onChange={(event: ChangeEvent<HTMLInputElement>) =>
+            setSearchText(event.target.value)
+          }
           placeholder="Cari perusahaan / role…"
           aria-label="Cari lamaran"
         />
         <select
           className="input"
           value={statusFilter}
-          onChange={(event) => setStatusFilter(event.target.value as StatusFilter)}
+          onChange={(event) =>
+            setStatusFilter(event.target.value as StatusFilter)
+          }
           aria-label="Filter status"
         >
           <option value="ALL">Semua Status</option>
