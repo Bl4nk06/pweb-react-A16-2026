@@ -1,0 +1,137 @@
+[
+  {
+    "id": 1001,
+    "title": "Frontend Intern",
+    "company_name": "Nusantara Cloud",
+    "category": "Software Development",
+    "candidate_required_location": "Surabaya (Hybrid)",
+    "salary": "Rp 4.500.000",
+    "tags": ["React", "TypeScript", "CSS"]
+  },
+  {
+    "id": 1002,
+    "title": "Backend Intern",
+    "company_name": "TokoKilat",
+    "category": "Software Development",
+    "candidate_required_location": "Jakarta (Onsite)",
+    "salary": "Rp 3.500.000",
+    "tags": ["Node.js", "Express", "PostgreSQL"]
+  },
+  {
+    "id": 1003,
+    "title": "Mobile Intern",
+    "company_name": "GoTix",
+    "category": "Software Development",
+    "candidate_required_location": "Bandung (Hybrid)",
+    "salary": "Rp 4.000.000",
+    "tags": ["Flutter", "Dart", "REST API"]
+  },
+  {
+    "id": 1004,
+    "title": "Fullstack Intern",
+    "company_name": "Warung Digital",
+    "category": "Software Development",
+    "candidate_required_location": "Yogyakarta (Onsite)",
+    "salary": "Rp 3.000.000",
+    "tags": ["React", "Node.js", "MongoDB"]
+  },
+  {
+    "id": 1005,
+    "title": "QA Engineer Intern",
+    "company_name": "CekResi.id",
+    "category": "Quality Assurance",
+    "candidate_required_location": "Jakarta (Remote)",
+    "salary": "Rp 2.800.000",
+    "tags": ["Postman", "Selenium", "SQL"]
+  },
+  {
+    "id": 1006,
+    "title": "Data Analyst Intern",
+    "company_name": "StatistaKu",
+    "category": "Data & AI",
+    "candidate_required_location": "Tangerang (Hybrid)",
+    "salary": "Rp 3.200.000",
+    "tags": ["Python", "Pandas", "SQL"]
+  },
+  {
+    "id": 1007,
+    "title": "DevOps Intern",
+    "company_name": "CloudNusa",
+    "category": "DevOps",
+    "candidate_required_location": "Jakarta (Remote)",
+    "salary": "Rp 4.200.000",
+    "tags": ["Docker", "Linux", "CI/CD"]
+  },
+  {
+    "id": 1008,
+    "title": "UI/UX Intern",
+    "company_name": "DesainKita",
+    "category": "Design",
+    "candidate_required_location": "Bandung (Onsite)",
+    "salary": "Rp 3.000.000",
+    "tags": ["Figma", "Design System", "Prototyping"]
+  },
+  {
+    "id": 1009,
+    "title": "React Native Intern",
+    "company_name": "KopiKode",
+    "category": "Software Development",
+    "candidate_required_location": "Jakarta (Hybrid)",
+    "salary": "Rp 3.800.000",
+    "tags": ["React Native", "TypeScript", "Redux"]
+  },
+  {
+    "id": 1010,
+    "title": "Golang Backend Intern",
+    "company_name": "BayarCepat",
+    "category": "Software Development",
+    "candidate_required_location": "Surabaya (Onsite)",
+    "salary": "Rp 4.000.000",
+    "tags": ["Golang", "Gin", "MySQL"]
+  },
+  {
+    "id": 1011,
+    "title": "Vue Frontend Intern",
+    "company_name": "RumahWeb",
+    "category": "Software Development",
+    "candidate_required_location": "Yogyakarta (Hybrid)",
+    "salary": "Rp 3.400.000",
+    "tags": ["Vue.js", "JavaScript", "Tailwind"]
+  },
+  {
+    "id": 1012,
+    "title": "Data Engineer Intern",
+    "company_name": "LogistikPro",
+    "category": "Data & AI",
+    "candidate_required_location": "Bekasi (Onsite)",
+    "salary": "Rp 3.600.000",
+    "tags": ["Python", "Airflow", "BigQuery"]
+  },
+  {
+    "id": 1013,
+    "title": "Game Developer Intern",
+    "company_name": "PixelNusa",
+    "category": "Software Development",
+    "candidate_required_location": "Malang (Hybrid)",
+    "salary": "Rp 2.900.000",
+    "tags": ["Unity", "C#", "Blender"]
+  },
+  {
+    "id": 1014,
+    "title": "Cyber Security Intern",
+    "company_name": "Amankan.id",
+    "category": "Security",
+    "candidate_required_location": "Jakarta (Onsite)",
+    "salary": "Rp 3.500.000",
+    "tags": ["Network Security", "Burp Suite", "Linux"]
+  },
+  {
+    "id": 1015,
+    "title": "AI/ML Intern",
+    "company_name": "CerdasAI",
+    "category": "Data & AI",
+    "candidate_required_location": "Bandung (Remote)",
+    "salary": "Rp 4.800.000",
+    "tags": ["Python", "TensorFlow", "Scikit-learn"]
+  }
+]
