@@ -111,23 +111,6 @@ localStorage ◄──── useLocalStorage (Rido)
  (Rafi)                (Rido)               (Rehan)
 ```
 
-5 konsep kunci yang ditanya asisten (jawabannya ada di komentar tiap file):
-
-1. **Single source of truth** — `applications` hanya hidup di `App.tsx`. Komponen lain
-   menerima data via props dan mengirim perubahan via callback. Tidak ada salinan state.
-2. **Derived state** — Match Score, badge ghosting, banner bentrok, statistik, skor offer
-   semuanya *dihitung saat render* dari `applications`/`kaptenSkills` (via `useMemo`),
-   **bukan** disimpan di `useState` terpisah → mustahil tidak sinkron (TC 2 & 6 otomatis).
-3. **Immutability bertingkat** — mengubah checklist di dalam `applications` memakai
-   `map` (untuk menemukan lamaran) → `map/filter/spread` (untuk array checklist).
-   Dilarang `.push()` atau `app.status = ...`. Di seluruh `src/` sudah diverifikasi:
-   **0 hasil grep `.push(`**.
-4. **Cleanup `useEffect`** — `AbortController.abort()` untuk fetch, `clearTimeout` untuk
-   debounce & toast undo, `clearInterval` untuk timer, `removeEventListener` untuk
-   shortcut `/`. Ini yang membuat TC 1 & 9 aman.
-5. **`useRef` untuk nilai tanpa re-render** — ID `setTimeout` toast undo, auto-focus
-   input form manual, dan fokus search bar (`/`).
-
 ---
 
 ## 4. BAGIAN RAFI (Anggota A) — Fitur 1 & 2
@@ -434,10 +417,6 @@ Contoh yang boleh dipakai saat demo: skill `[React, TypeScript, CSS]` vs lowonga
 
 ## 11. Testing API dengan Postman (Untuk Demo)
 
-> **Konteks penting (jawab kalau asisten bertanya):** aplikasi ini **frontend murni** — tidak punya
-> backend sendiri, jadi tidak ada request POST/PUT/DELETE di koleksi. Semua operasi tambah/ubah
-> status/hapus lamaran terjadi di client (React state + localStorage). Yang diuji lewat Postman
-> adalah **2 sumber HTTP yang benar-benar dipakai aplikasi** + 2 negative test.
 
 ### File & cara import
 
