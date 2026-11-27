@@ -82,6 +82,8 @@ src/
 ├── App.tsx                     # kerangka penghubung state (Fase 0)
 ├── main.tsx
 └── index.css                   # styling global (CSS murni)
+postman/
+└── aku-mw-magang.postman_collection.json  # koleksi Postman untuk demo API testing
 ```
 
 **Aturan kerja paralel** (dari `pembagian_tugas_kelompok_a16.md`): setiap anggota hanya
@@ -430,7 +432,55 @@ Contoh yang boleh dipakai saat demo: skill `[React, TypeScript, CSS]` vs lowonga
 
 ---
 
-## 11. Verifikasi yang Sudah Dilakukan (sebelum README ditulis)
+## 11. Testing API dengan Postman (Untuk Demo)
+
+> **Konteks penting (jawab kalau asisten bertanya):** aplikasi ini **frontend murni** — tidak punya
+> backend sendiri, jadi tidak ada request POST/PUT/DELETE di koleksi. Semua operasi tambah/ubah
+> status/hapus lamaran terjadi di client (React state + localStorage). Yang diuji lewat Postman
+> adalah **2 sumber HTTP yang benar-benar dipakai aplikasi** + 2 negative test.
+
+### File & cara import
+
+- File koleksi: **`postman/aku-mw-magang.postman_collection.json`** (format Postman Collection v2.1).
+- Import: buka Postman → **Import** → **File** → pilih file di atas → koleksi
+  *"Aku Mw Magang — API Testing (A16)"* muncul di sidebar.
+- Setiap request sudah berisi skrip assertion otomatis di tab **Tests** — klik **Send**, lalu
+  lihat panel **Test Results** (semua harus hijau). Tidak perlu menulis skrip sendiri.
+
+### Prasyarat sebelum klik Run
+
+| Folder | Syarat |
+|---|---|
+| 1. Remotive API | koneksi internet aktif |
+| 2.1 Fallback via dev server | `npm run dev` berjalan (http://localhost:5173) |
+| 2.2 Fallback via build produksi | `npm run build` lalu `npm run preview` (http://localhost:4173) |
+| 3. Negative test | internet (untuk 3.1) dan `npm run dev` (untuk 3.2) |
+
+### Daftar request & fungsinya
+
+| Request | URL | Menguji apa | Hasil diharapkan |
+|---|---|---|---|
+| **1.1** Daftar Lowongan (dipakai aplikasi) | GET `https://remotive.com/api/remote-jobs?category=software-dev&limit=30` | Endpoint utama (`jobService.fetchRemotiveJobs`) + struktur field sesuai kontrak `JobListing` | 200, array `jobs` tidak kosong, tiap job punya `id`/`title`/`company_name`/`tags` |
+| **1.2** Uji parameter `limit=5` | GET `…&limit=5` | Perilaku parameter API | 200, tanpa error — **temuan: Remotive saat ini MENGABAIKAN `limit`** (tetap mengembalikan 16 job). Aplikasi tetap mengirim `limit=30` sesuai spesifikasi soal |
+| **1.3** Uji pencarian `search=react` | GET `…&search=react` | Pencarian di sisi API (aplikasi memilih memfilter di client via `useDebounce` agar bekerja juga untuk dataset lokal) | 200, tetap array `jobs` |
+| **2.1** Dataset via dev server | GET `http://localhost:5173/magang-fallback.json` | Dataset fallback: tepat **15 lowongan**, **7 field kontrak `JobListing` lengkap**, ada lowongan **Docker** (bahan TC 2), **6 kategori** (bahan filter), ada lokasi **Remote** (bahan `deriveWorkMode`) | 200, semua assertion hijau |
+| **2.2** Dataset via build produksi | GET `http://localhost:4173/magang-fallback.json` | Dataset ikut ter-bundle di hasil `npm run build` (folder `dist`) | 200, 15 item, id pertama 1001 |
+| **3.1** URL Remotive salah | GET `https://remotive.com/api/remote-jobs-xyz-tidak-ada` | Simulasi **HTTP error** → inilah alasan UI punya state Error + tombol *Coba Lagi* / *Gunakan Fallback Lokal* (TC 1) | **404 Not Found** |
+| **3.2** Path JSON tak dikenal di dev server | GET `http://localhost:5173/file-tidak-ada.json` | Simulasi **"response rusak"**: Vite SPA fallback membalas 200 tapi berupa **HTML**, bukan JSON → di aplikasi `response.json()` gagal parse → masuk state Error | 200 **tapi** Content-Type `text/html` |
+
+### Catatan tambahan untuk demo
+
+1. **CORS**: Postman tidak terkena aturan CORS (ia bukan browser). Di browser, Remotive sudah
+   mendukung CORS sehingga fetch dari aplikasi tetap jalan.
+2. **Urutan demo yang disarankan**: jalankan folder **1** dan **2.1** dulu untuk membuktikan kedua
+   sumber data hidup → baru tunjukkan UI (TC 1). Kalau folder 1 gagal karena internet mati, itu
+   justru pembuka bagus untuk langsung menunjukkan tombol *Gunakan Fallback Lokal* di UI.
+3. Temuan **"API mengabaikan limit"** (1.1 & 1.2) aman disebut saat demo — aplikasi tetap mengirim
+   `limit=30` sesuai soal, dan tampilan UI tidak bergantung pada jumlah yang dikembalikan API.
+4. Koleksi sudah divalidasi JSON-nya dan **seluruh 24 assertion diuji offline dengan Node — semua
+   lolos** (kecuali 2.2 yang butuh `npm run preview` berjalan saat itu).
+
+## 12. Verifikasi yang Sudah Dilakukan (sebelum README ditulis)
 
 - ✅ `npx tsc --noEmit` → **nol error** (`strict: true`, **nol `any`**, grep `.push(` = 0 di `src/`).
 - ✅ `npm run build` → sukses (`tsc --noEmit && vite build`).
@@ -439,13 +489,16 @@ Contoh yang boleh dipakai saat demo: skill `[React, TypeScript, CSS]` vs lowonga
   ghosting 15 vs 10 hari, skor offer 93.75/37.5, format rupiah, deriveWorkMode — **semua lolos**.
 - ✅ Dev server menyajikan `index.html` (HTTP 200) dan `magang-fallback.json`
   (15 item, format JobListing valid).
+- ✅ Koleksi Postman (`postman/aku-mw-magang.postman_collection.json`) — JSON valid dan
+  **seluruh 24 assertion di dalamnya diuji offline dengan Node: semua lolos**
+  (rincian di bagian 11).
 
 Catatan: `npm audit` untuk dependensi **produksi** = 0 vulnerabilities
 (1 temuan minor hanya di devDependency, tidak terbawa ke hasil build).
 
 ---
 
-## 12. SOP Push ke `main` (dari file pembagian tugas)
+## 13. SOP Push ke `main` (dari file pembagian tugas)
 
 ```bash
 git pull --rebase origin main
