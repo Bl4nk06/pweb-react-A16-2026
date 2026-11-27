@@ -21,31 +21,12 @@ import { computeSkillMatch } from "../../utils/skillMatch";
 import { formatDateID, formatDateTimeID, formatRupiah } from "../../utils/format";
 import { InterviewTimer } from "./InterviewTimer";
 
-/**
- * ============================================================
- * AppDetailModal — DETAIL LAMARAN (Fitur 4 + 5, bagian Anggota C / Rehan)
- * ============================================================
- * Modal dengan 4 tab:
- * 1. Status  → transisi hanya ke tujuan yang SAH menurut state machine
- *              (utils/stateMachine.ts), input kondisional muncul hanya untuk
- *              APPLIED / INTERVIEW / OFFER, ditambah tombol hapus lamaran.
- * 2. Checklist → nested checklist (array di dalam array). SEMUA perubahan
- *              dilakukan IMMUTABLE lewat handler App (map/filter/spread —
- *              DILARANG .push() atau mengubah properti objek langsung).
- * 3. Latihan Interview → InterviewTimer (cleanup clearInterval, TC 9).
- * 4. Log     → activity log otomatis (dibuat & perpindahan status) + catatan
- *              manual Kapten.
- *
- * Kepemilikan file: Anggota C (Rehan).
- */
 type DetailTab = "status" | "checklist" | "timer" | "log";
 
 interface AppDetailModalProps {
-  /** Objek Application TERKINI dari App — setiap perubahan langsung terlihat */
   app: Application;
   kaptenSkills: string[];
   onClose: () => void;
-  /** Validasi state machine + syarat dilakukan dua lapis (di sini & di App) */
   onMoveStatus: (to: ApplicationStatus, data: TransitionData) => OperationResult;
   onAddChecklist: (text: string) => OperationResult;
   onToggleChecklist: (itemId: string) => void;
@@ -56,7 +37,6 @@ interface AppDetailModalProps {
 
 const WORK_MODES: WorkMode[] = ["Remote", "Hybrid", "Onsite"];
 
-/** Petunjuk syarat per status tujuan (aturan "Syarat pindah status" dari soal) */
 function requirementHint(target: ApplicationStatus): string {
   if (target === "APPLIED") return " — wajib isi Versi CV & Tanggal Lamar.";
   if (target === "INTERVIEW") return " — wajib isi Jadwal Interview (tanggal & jam).";
@@ -77,7 +57,6 @@ export function AppDetailModal({
 }: AppDetailModalProps) {
   const [tab, setTab] = useState<DetailTab>("status");
 
-  // --- State form transisi status ---
   const [targetStatus, setTargetStatus] = useState<ApplicationStatus | null>(null);
   const [cvVersion, setCvVersion] = useState("");
   const [appliedDate, setAppliedDate] = useState("");
@@ -86,20 +65,18 @@ export function AppDetailModal({
   const [offerWorkMode, setOfferWorkMode] = useState<WorkMode>(app.workMode);
   const [transitionErrors, setTransitionErrors] = useState<string[]>([]);
 
-  // --- State form checklist & catatan ---
   const [checklistText, setChecklistText] = useState("");
   const [checklistError, setChecklistError] = useState<string | null>(null);
   const [noteText, setNoteText] = useState("");
   const [noteError, setNoteError] = useState<string | null>(null);
 
-  // --- Derived ---
   const match = computeSkillMatch(kaptenSkills, app.requiredSkills);
   const doneCount = app.checklist.filter((item) => item.done).length;
   const totalCount = app.checklist.length;
   const progressPercent = totalCount === 0 ? 0 : Math.round((doneCount / totalCount) * 100);
   const isFinal = FINAL_STATUSES.includes(app.status);
   const validTargets = getValidTargets(app.status);
-  const sortedLogs = [...app.activityLogs].reverse(); // salinan dulu — .reverse() bersifat mutable!
+  const sortedLogs = [...app.activityLogs].reverse();
 
   const pickTarget = (target: ApplicationStatus) => {
     setTargetStatus(target);
@@ -125,7 +102,6 @@ export function AppDetailModal({
 
     const data = buildTransitionData();
 
-    // LAPIS 1: validasi syarat (inline error), LAPIS 2 ada di App.moveStatus
     const localErrors = validateTransitionRequirements(targetStatus, data);
     if (localErrors.length > 0) {
       setTransitionErrors(localErrors);
@@ -138,7 +114,6 @@ export function AppDetailModal({
       return;
     }
 
-    // Sukses → tutup form transisi
     setTargetStatus(null);
     setTransitionErrors([]);
   };
@@ -206,7 +181,6 @@ export function AppDetailModal({
         </nav>
 
         <div className="modal-body">
-          {/* ================= TAB 1: STATUS / STATE MACHINE ================= */}
           {tab === "status" && (
             <section>
               <div className="detail-summary">
@@ -373,7 +347,6 @@ export function AppDetailModal({
             </section>
           )}
 
-          {/* ================= TAB 2: NESTED CHECKLIST ================= */}
           {tab === "checklist" && (
             <section>
               <div className="progress-header">
@@ -437,10 +410,8 @@ export function AppDetailModal({
             </section>
           )}
 
-          {/* ================= TAB 3: LATIHAN INTERVIEW (TIMER) ================= */}
           {tab === "timer" && <InterviewTimer />}
 
-          {/* ================= TAB 4: ACTIVITY LOG ================= */}
           {tab === "log" && (
             <section>
               <form className="note-form" onSubmit={handleAddNote}>

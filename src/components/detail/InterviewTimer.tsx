@@ -1,27 +1,6 @@
 import { useEffect, useState } from "react";
 import { Pause, Play, RotateCcw, SkipForward } from "lucide-react";
 
-/**
- * ============================================================
- * InterviewTimer — LATIHAN INTERVIEW BERWAKTU (Fitur 5, bagian Anggota C / Rehan)
- * ============================================================
- * - Minimal 5 pertanyaan latihan interview magang IT (konstanta QUESTIONS).
- * - Countdown 02:00 per soal + tombol Start/Pause, Reset, dan
- *   Soal Berikutnya (otomatis reset ke 02:00).
- *
- * WAJIB CLEANUP (kunci Testcase 9):
- * Interval hanya dibuat saat `isRunning` true, dan useEffect SELALU
- * mengembalikan `return () => window.clearInterval(intervalId)`.
- * Akibatnya:
- * 1. Saat panel/modal ditutup (unmount), interval ikut dibersihkan —
- *    tidak ada interval "yatim" yang terus berjalan.
- * 2. Saat modal dibuka lagi, interval dibuat BARU dari state awal yang
- *    fresh — detik tidak melaju 2x lebih cepat dan console bersih.
- *
- * Jika cleanup dihapus, StrictMode + buka/tutup modal akan menumpuk
- * beberapa interval sekaligus → hitungan mundur berjalan 2x lipat.
- * Kepemilikan file: Anggota C (Rehan).
- */
 const QUESTIONS: string[] = [
   "Ceritakan tentang diri Anda dan mengapa Anda ingin magang di posisi ini.",
   "Jelaskan satu project yang ada di CV Anda: masalahnya, solusi yang Anda buat, dan kontribusi terbesar Anda.",
@@ -30,7 +9,6 @@ const QUESTIONS: string[] = [
   "Jika Anda punya 3 tugas mendesak dengan deadline yang sama, apa yang Anda lakukan?",
 ];
 
-/** 02:00 = 120 detik per soal (sesuai spesifikasi soal) */
 const INITIAL_SECONDS = 120;
 
 export function InterviewTimer() {
@@ -38,20 +16,16 @@ export function InterviewTimer() {
   const [secondsLeft, setSecondsLeft] = useState(INITIAL_SECONDS);
   const [isRunning, setIsRunning] = useState(false);
 
-  // Countdown: interval HANYA ada saat isRunning, dan SELALU di-clear di cleanup.
   useEffect(() => {
     if (!isRunning) return;
 
     const intervalId = window.setInterval(() => {
-      // Math.max(0, ...) → tidak pernah negatif
       setSecondsLeft((prev) => Math.max(0, prev - 1));
     }, 1000);
 
-    // CLEANUP WAJIB — tanpa ini detik akan 2x lipat setelah buka-tutup modal
     return () => window.clearInterval(intervalId);
   }, [isRunning]);
 
-  // Berhenti otomatis saat waktu habis
   useEffect(() => {
     if (isRunning && secondsLeft === 0) {
       setIsRunning(false);
@@ -69,7 +43,6 @@ export function InterviewTimer() {
 
   const handleNext = () => {
     setQuestionIndex((prev) => (prev + 1) % QUESTIONS.length);
-    // "Soal Berikutnya" otomatis reset ke 02:00 sesuai spesifikasi
     setSecondsLeft(INITIAL_SECONDS);
   };
 

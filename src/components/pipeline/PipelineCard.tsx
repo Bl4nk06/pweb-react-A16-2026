@@ -38,7 +38,9 @@ export function PipelineCard({
   const canSimulate = app.status === "APPLIED" || app.status === "SCREENING";
 
   return (
-    <article className={`pipeline-card${ghosting ? " ghosting" : ""}`}>
+    <article
+      className={`pipeline-card card-status-${app.status}${ghosting ? " ghosting" : ""}`}
+    >
       <header className="pipeline-head">
         <div>
           <h3 className="pipeline-company">{app.company}</h3>

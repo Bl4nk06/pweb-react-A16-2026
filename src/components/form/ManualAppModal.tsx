@@ -9,30 +9,13 @@ import type {
   WorkMode,
 } from "../../types/internship";
 
-/**
- * ============================================================
- * ManualAppModal — FORM TAMBAH LAMARAN MANUAL (Fitur 2, bagian Anggota A / Rafi)
- * ============================================================
- * - Form TERKONTROL PENUH: setiap input punya `value` + `onChange`.
- * - Input: Perusahaan, Posisi/Role, Mode Kerja, Status Awal (WISHLIST/APPLIED),
- *   Required Skills (dipisah koma).
- * - KONDISIONAL: jika Status Awal = APPLIED, field cvVersion & appliedDate
- *   muncul otomatis dan WAJIB diisi (aturan soal).
- * - VALIDASI: tolak input kosong & duplikat company + role (case-insensitive).
- * - AUTO-FOCUS useRef: jika submit gagal, kursor otomatis lompat ke
- *   INPUT PERTAMA yang error (kunci Testcase 4).
- *
- * Kepemilikan file: Anggota A (Rafi).
- */
 interface ManualAppModalProps {
   open: boolean;
-  /** Dipakai untuk cek duplikat company + role sebelum submit */
   applications: Application[];
   onClose: () => void;
   onSubmit: (input: NewApplicationInput) => OperationResult;
 }
 
-/** Peta pesan error per field (general = error lintas field, mis. duplikat) */
 interface FormErrors {
   company?: string;
   role?: string;
@@ -46,7 +29,6 @@ const WORK_MODES: WorkMode[] = ["Remote", "Hybrid", "Onsite"];
 const INITIAL_STATUSES: InitialStatus[] = ["WISHLIST", "APPLIED"];
 
 export function ManualAppModal({ open, applications, onClose, onSubmit }: ManualAppModalProps) {
-  // --- Nilai form (terkontrol penuh) ---
   const [company, setCompany] = useState("");
   const [role, setRole] = useState("");
   const [workMode, setWorkMode] = useState<WorkMode>("Remote");
@@ -56,17 +38,14 @@ export function ManualAppModal({ open, applications, onClose, onSubmit }: Manual
   const [appliedDate, setAppliedDate] = useState("");
   const [errors, setErrors] = useState<FormErrors>({});
 
-  // --- useRef per input untuk auto-focus ke field error pertama ---
   const companyRef = useRef<HTMLInputElement | null>(null);
   const roleRef = useRef<HTMLInputElement | null>(null);
   const skillsRef = useRef<HTMLInputElement | null>(null);
   const cvRef = useRef<HTMLInputElement | null>(null);
   const dateRef = useRef<HTMLInputElement | null>(null);
 
-  // Semua hook di atas early-return — urutan hook selalu konsisten antar render.
   if (!open) return null;
 
-  /** Lompat ke input pertama yang error — INTI dari penggunaan useRef di fitur ini */
   const focusFirstError = (errorObject: FormErrors) => {
     if (errorObject.company !== undefined) {
       companyRef.current?.focus();
@@ -108,7 +87,6 @@ export function ManualAppModal({ open, applications, onClose, onSubmit }: Manual
     event.preventDefault();
     const nextErrors: FormErrors = {};
 
-    // 1) Tolak input kosong
     if (company.trim() === "") nextErrors.company = "Nama perusahaan wajib diisi.";
     if (role.trim() === "") nextErrors.role = "Posisi/role wajib diisi.";
     const parsedSkills = skillsText
@@ -119,7 +97,6 @@ export function ManualAppModal({ open, applications, onClose, onSubmit }: Manual
       nextErrors.requiredSkills = "Isi minimal satu skill (pisahkan dengan koma).";
     }
 
-    // 2) Syarat kondisional status awal = APPLIED
     if (status === "APPLIED") {
       if (cvVersion.trim() === "") {
         nextErrors.cvVersion = "Versi CV wajib diisi karena status awal Applied.";
@@ -129,7 +106,6 @@ export function ManualAppModal({ open, applications, onClose, onSubmit }: Manual
       }
     }
 
-    // 3) Tolak duplikat company + role (case-insensitive — aturan anti-duplikat soal)
     if (Object.keys(nextErrors).length === 0) {
       const isDuplicate = applications.some(
         (app) =>
@@ -147,8 +123,6 @@ export function ManualAppModal({ open, applications, onClose, onSubmit }: Manual
       return;
     }
 
-    // Validasi lolos → simpan lewat handler App (yang juga memvalidasi ulang,
-    // pola belt & suspenders agar aturan anti-duplikat tak bisa ditembus).
     const result = onSubmit({
       company,
       role,
@@ -273,7 +247,6 @@ export function ManualAppModal({ open, applications, onClose, onSubmit }: Manual
             )}
           </label>
 
-          {/* Input kondisional: hanya muncul saat Status Awal = APPLIED */}
           {status === "APPLIED" && (
             <div className="field-row conditional-block">
               <label className="field">
