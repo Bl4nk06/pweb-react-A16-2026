@@ -21,7 +21,6 @@ export function useLocalStorage<T>(
     try {
       window.localStorage.setItem(key, JSON.stringify(value));
     } catch {
-      // Abaikan jika localStorage penuh atau diblokir mode privat browser
     }
   }, [key, value]);
 

@@ -6,22 +6,6 @@ import { computeSkillMatch } from "../../utils/skillMatch";
 import { computeOfferScore } from "../../utils/offerScore";
 import { formatRupiah } from "../../utils/format";
 
-/**
- * ============================================================
- * OfferComparator — BANDINGKAN 2 TAWARAN (Fitur 7, bagian Anggota C / Rehan)
- * ============================================================
- * Aturan soal:
- * - Syarat aktif: minimal 2 lamaran berstatus OFFER (dengan salaryOffer > 0).
- *   Jika < 2 → tampilkan EMPTY STATE yang jelas (bukan tabel kosong).
- * - Bandingkan: Gaji, Mode Kerja, Skill Match %, total skor berbobot, dan
- *   badge "Rekomendasi Terbaik" pada skor tertinggi.
- * - Rumus total (utils/offerScore.ts):
- *     (Normalisasi Gaji × 50%) + (Skor Mode × 25%) + (Skill Match × 25%)
- *     Normalisasi gaji = gaji / gaji tertinggi di antara dua offer × 100.
- *
- * Semua perhitungan adalah DERIVED (dihitung saat render, bukan disimpan).
- * Kepemilikan file: Anggota C (Rehan).
- */
 interface OfferComparatorProps {
   applications: Application[];
   kaptenSkills: string[];
@@ -32,7 +16,6 @@ function offerLabel(app: Application): string {
 }
 
 export function OfferComparator({ applications, kaptenSkills }: OfferComparatorProps) {
-  // Derived: hanya OFFER dengan gaji > 0 yang layak dibandingkan
   const offers = useMemo(
     () =>
       applications.filter(
@@ -44,15 +27,12 @@ export function OfferComparator({ applications, kaptenSkills }: OfferComparatorP
     [applications],
   );
 
-  // Pilihan user (null = otomatis pakai offer pertama/kedua)
   const [offerAId, setOfferAId] = useState<string | null>(null);
   const [offerBId, setOfferBId] = useState<string | null>(null);
 
-  // Jaga pilihan tetap valid saat daftar offer berubah (hapus/import)
   const offerA = offers.find((offer) => offer.id === offerAId) ?? offers[0] ?? null;
   const offerB = offers.find((offer) => offer.id === offerBId) ?? offers[1] ?? null;
 
-  // EMPTY STATE WAJIB: < 2 offer → pesan jelas, bukan tabel kosong
   if (offers.length < 2 || offerA === null || offerB === null) {
     return (
       <section className="panel comparator-panel">
@@ -73,7 +53,6 @@ export function OfferComparator({ applications, kaptenSkills }: OfferComparatorP
     );
   }
 
-  // Semua perhitungan berikut derived dari dua offer terpilih
   const skillA = computeSkillMatch(kaptenSkills, offerA.requiredSkills);
   const skillB = computeSkillMatch(kaptenSkills, offerB.requiredSkills);
   const salaryA = offerA.salaryOffer ?? 0;

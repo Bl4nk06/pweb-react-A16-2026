@@ -1,11 +1,3 @@
-/* ============================================================
-   Aku Mw Magang — Neo-Brutalist Comic / Indie Zine Stylesheet
-   CSS murni (tanpa framework CSS tambahan)
-   Tema terang ("Newsprint Zine") & gelap ("Midnight Comic")
-   via CSS variables (class .dark pada <html> — bonus Dark Mode).
-   ============================================================ */
-
-/* ---------- Reset & Variabel Tema ---------- */
 *,
 *::before,
 *::after {
@@ -13,14 +5,12 @@
 }
 
 :root {
-  /* Kanvas & Permukaan (Newsprint Zine) */
   --bg: #faf5e8;
   --bg-dot: rgba(20, 20, 20, 0.085);
   --bg-card: #ffffff;
   --bg-soft: #f3ead3;
   --bg-hover: #ebe0c3;
 
-  /* Tinta & Garis Tegas */
   --ink: #141414;
   --ink-always-dark: #141414;
   --shadow-ink: #141414;
@@ -29,7 +19,6 @@
   --text: #141414;
   --text-soft: #4e4a40;
 
-  /* Palet Tinta Cetak Komik */
   --accent-yellow: #ffd23f;
   --accent-yellow-soft: #fff4c2;
   --primary: #2d5bff;
@@ -48,14 +37,12 @@
   --purple-soft: #ede9fe;
   --slate: #475569;
 
-  /* Hard Offset Shadows (tanpa blur) */
   --shadow-xs: 2px 2px 0 var(--shadow-ink);
   --shadow-sm: 3px 3px 0 var(--shadow-ink);
   --shadow: 4px 4px 0 var(--shadow-ink);
   --shadow-lg: 6px 6px 0 var(--shadow-ink);
   --shadow-xl: 8px 8px 0 var(--shadow-ink);
 
-  /* Geometris & Tipografi */
   --radius: 10px;
   --radius-small: 7px;
   --border-w: 2px;
@@ -67,14 +54,12 @@
 }
 
 html.dark {
-  /* Kanvas & Permukaan (Midnight Comic Edition) */
   --bg: #131317;
   --bg-dot: rgba(245, 239, 224, 0.08);
   --bg-card: #1d1d24;
   --bg-soft: #282834;
   --bg-hover: #323242;
 
-  /* Tinta & Garis Tegas */
   --ink: #f4eee0;
   --shadow-ink: #000000;
   --border: #e7dfc9;
@@ -82,7 +67,6 @@ html.dark {
   --text: #f4eee0;
   --text-soft: #b8b2a2;
 
-  /* Palet Tinta Cetak Komik (Mode Gelap Kontras Tinggi) */
   --accent-yellow: #ffd23f;
   --accent-yellow-soft: #3a3012;
   --primary: #4c74ff;
@@ -138,7 +122,6 @@ textarea {
   font-family: inherit;
 }
 
-/* ---------- Kerangka Halaman & Masthead Komik ---------- */
 .app-shell {
   min-height: 100vh;
   display: flex;
@@ -231,7 +214,6 @@ textarea {
   display: none;
 }
 
-/* ---------- Tab Bar (Comic Folder / Index Tabs) ---------- */
 .tab-bar {
   display: flex;
   align-items: flex-end;
@@ -333,7 +315,6 @@ textarea {
   letter-spacing: 0.02em;
 }
 
-/* ---------- Tombol & Input (Tactile Neo-Brutalist) ---------- */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -483,7 +464,6 @@ textarea.input {
   resize: vertical;
 }
 
-/* ---------- Panel & Teks Bantu ---------- */
 .panel {
   background: var(--bg-card);
   border: var(--border-w) solid var(--border);
@@ -565,7 +545,6 @@ textarea.input {
   color: var(--danger);
 }
 
-/* ---------- State Panel: Loading / Error / Kosong ---------- */
 .state-panel {
   display: flex;
   flex-direction: column;
@@ -619,7 +598,6 @@ textarea.input {
   }
 }
 
-/* ---------- Eksplorasi Lowongan ---------- */
 .explorer-layout {
   display: grid;
   grid-template-columns: 312px 1fr;
@@ -996,7 +974,6 @@ textarea.input {
   color: var(--danger);
 }
 
-/* ---------- Status Badge (Comic Stamp) ---------- */
 .status-badge {
   display: inline-flex;
   align-items: center;
@@ -1048,7 +1025,6 @@ textarea.input {
   border-style: dashed;
 }
 
-/* ---------- War Room Pipeline ---------- */
 .pipeline-board {
   display: grid;
   gap: 18px;
@@ -1122,7 +1098,6 @@ textarea.input {
   box-shadow: var(--shadow-lg);
 }
 
-/* Aksen border kiri per status lamaran */
 .card-status-WISHLIST {
   border-left-color: var(--slate);
 }
@@ -1293,7 +1268,6 @@ textarea.input {
   border-top: 1.5px dashed var(--border-subtle);
 }
 
-/* ---------- Banner Bentrok (Comic Hazard Alert Panel) ---------- */
 .conflict-banner {
   position: relative;
   margin: 18px 28px 0;
@@ -1401,7 +1375,6 @@ textarea.input {
   color: var(--text-soft);
 }
 
-/* ---------- Modal (Comic Frame) ---------- */
 .modal-overlay {
   position: fixed;
   inset: 0;
@@ -1556,7 +1529,6 @@ form.modal-body {
   margin-top: 6px;
 }
 
-/* ---------- Detail: Ringkasan & Transisi Status ---------- */
 .detail-summary {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1621,7 +1593,6 @@ form.modal-body {
   color: var(--text-soft);
 }
 
-/* ---------- Checklist & Activity Log ---------- */
 .progress-header {
   display: flex;
   justify-content: space-between;
@@ -1731,7 +1702,6 @@ form.modal-body {
   font-weight: 600;
 }
 
-/* ---------- Interview Timer (Comic Speech Bubble & Stopwatch) ---------- */
 .interview-timer {
   display: grid;
   gap: 18px;
@@ -1768,7 +1738,6 @@ form.modal-body {
   width: 100%;
 }
 
-/* Ekor balon dialog komik */
 .timer-question::before {
   content: "";
   position: absolute;
@@ -1836,7 +1805,6 @@ form.modal-body {
   box-shadow: var(--shadow-xs);
 }
 
-/* ---------- Dashboard: Stats Spread & Offer Comparator ---------- */
 .dashboard-stack {
   display: grid;
   gap: 22px;
@@ -1887,7 +1855,6 @@ form.modal-body {
   color: var(--text-soft);
 }
 
-/* Warna aksen per kartu statistik */
 .stat-tone-cobalt {
   border-top-color: var(--primary);
 }
@@ -1951,7 +1918,6 @@ form.modal-body {
   color: var(--text-soft);
 }
 
-/* Offer Comparator — Comic Duel Panel */
 .comparator-panel .state-panel {
   margin-top: 16px;
 }
@@ -2081,7 +2047,6 @@ form.modal-body {
   color: var(--text-soft);
 }
 
-/* ---------- Undo Toast (Comic Notification Strip) ---------- */
 .undo-toast {
   position: fixed;
   left: 50%;
@@ -2145,7 +2110,6 @@ form.modal-body {
   }
 }
 
-/* ---------- Responsif ---------- */
 @media (max-width: 960px) {
   .explorer-layout {
     grid-template-columns: 1fr;

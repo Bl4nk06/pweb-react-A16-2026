@@ -3,27 +3,6 @@ import { CalendarCheck, Ghost, MessageCircle, Send, Trophy } from "lucide-react"
 import type { Application, ApplicationStatus } from "../../types/internship";
 import { countGhostingRisk } from "../../utils/ghostingHelper";
 
-/**
- * ============================================================
- * StatsCards — 5 KARTU STATISTIK (Fitur 7, bagian Anggota C / Rehan)
- * ============================================================
- * SEMUA angka adalah DERIVED STATE: dihitung dari `applications`
- * (satu-satunya sumber data / single source of truth) setiap render
- * via useMemo. TIDAK ADA useState terpisah untuk statistik — jika
- * disimpan di useState, angka bisa tidak sinkron dengan data asli.
- *
- * Definisi (dipakai juga saat demo):
- * - Total Lamaran      : panjang array applications.
- * - Response Rate %    : dari lamaran yang benar-benar dikirim (≠ WISHLIST),
- *                        berapa yang sudah direspon HRD
- *                        (SCREENING / INTERVIEW / OFFER / REJECTED).
- * - Interview Rate %   : lamaran yang pernah masuk tahap interview
- *                        (INTERVIEW atau OFFER) dibagi total lamaran.
- * - Rawan Ghosting     : countGhostingRisk() (APPLIED/SCREENING > 14 hari).
- * - Total Offer        : jumlah lamaran berstatus OFFER.
- *
- * Kepemilikan file: Anggota C (Rehan).
- */
 const RESPONDED_STATUSES: readonly ApplicationStatus[] = [
   "SCREENING",
   "INTERVIEW",
@@ -39,7 +18,6 @@ export function StatsCards({ applications }: StatsCardsProps) {
   const stats = useMemo(() => {
     const total = applications.length;
 
-    // Response rate dihitung dari lamaran yang sudah dikirim (bukan wishlist)
     const submitted = applications.filter((app) => app.status !== "WISHLIST");
     const responded = submitted.filter((app) => RESPONDED_STATUSES.includes(app.status));
     const responseRate =

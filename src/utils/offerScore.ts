@@ -1,18 +1,5 @@
 import type { WorkMode } from "../types/internship";
 
-/**
- * ============================================================
- * Skor Offer Comparator — util murni (bagian Anggota C / Rehan)
- * ============================================================
- * Rumus wajib dari soal:
- *   Total = (Normalisasi Gaji × 50%) + (Skor Mode Kerja × 25%) + (Skill Match % × 25%)
- *   Skor Mode Kerja: Remote = 100, Hybrid = 75, Onsite = 50
- *
- * Normalisasi gaji = (gaji / gaji TERTINGGI di antara dua offer yang
- * dibandingkan) × 100, supaya hasilnya selalu skala 0–100 yang adil
- * dan mudah dijelaskan saat demo.
- * Kepemilikan file: Anggota C (Rehan).
- */
 export const WORK_MODE_SCORE: Record<WorkMode, number> = {
   Remote: 100,
   Hybrid: 75,
@@ -27,7 +14,6 @@ export function getWorkModeScore(mode: WorkMode): number {
   return WORK_MODE_SCORE[mode];
 }
 
-/** Normalisasi gaji ke skala 0–100 terhadap gaji tertinggi yang dibandingkan */
 export function normalizeSalary(salary: number, maxSalary: number): number {
   if (maxSalary <= 0) {
     return 0;
@@ -36,13 +22,9 @@ export function normalizeSalary(salary: number, maxSalary: number): number {
 }
 
 export interface OfferScoreResult {
-  /** Total skor berbobot (dibulatkan 2 desimal) */
   total: number;
-  /** Kontribusi komponen gaji (untuk ditampilkan di tabel comparator) */
   salaryPart: number;
-  /** Kontribusi komponen mode kerja */
   modePart: number;
-  /** Kontribusi komponen skill match */
   skillPart: number;
   salaryNormalized: number;
   modeScore: number;
@@ -51,9 +33,7 @@ export interface OfferScoreResult {
 export interface OfferScoreInput {
   salaryOffer: number;
   workMode: WorkMode;
-  /** Skill Match % milik lamaran tersebut (dari utils/skillMatch.ts) */
   skillScore: number;
-  /** Gaji tertinggi di antara dua offer yang dibandingkan */
   maxSalary: number;
 }
 

@@ -3,23 +3,8 @@ import type { FormEvent } from "react";
 import { Plus, Sparkles, X } from "lucide-react";
 import type { DataSource, OperationResult } from "../../types/internship";
 
-/**
- * ============================================================
- * SkillSidebar — PROFIL SKILL KAPTEN (Fitur 1, bagian Anggota A / Rafi)
- * ============================================================
- * - Kapten bisa tambah & hapus skill (default awal: React, TypeScript, CSS
- *   — diinisialisasi di App.tsx).
- * - Skill DUPLIKAT (case-insensitive) dan input kosong DITOLAK dengan
- *   pesan inline; validasi duplikat dilakukan di handler App.addSkill().
- * - Data skill disimpan di localStorage via App (useLocalStorage) —
- *   kunci Testcase 2: menambah skill langsung mengubah Match Score.
- * - Toggle sumber data: Remotive API (live) vs Dataset Magang ID (lokal).
- *
- * Kepemilikan file: Anggota A (Rafi).
- */
 interface SkillSidebarProps {
   skills: string[];
-  /** Dilempar ke App untuk validasi duplikat & persistensi; hasilnya dikembalikan */
   onAddSkill: (skill: string) => OperationResult;
   onRemoveSkill: (skill: string) => void;
   dataSource: DataSource;

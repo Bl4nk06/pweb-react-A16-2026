@@ -33,28 +33,8 @@ import type {
   OperationResult,
 } from "./types/internship";
 
-/**
- * ============================================================
- * App.tsx — PENGHUBUNG STATE UTAMA (kerangka modular, sesuai strategi kelompok)
- * ============================================================
- * App TIDAK berisi logika bisnis — semua aturan dititipkan ke utils murni:
- * - state machine        → utils/stateMachine.ts      (Anggota C / Rehan)
- * - skill match          → utils/skillMatch.ts        (Anggota A / Rafi)
- * - ghosting & bentrok   → utils/ghostingHelper.ts,
- *                          utils/scheduleConflict.ts  (Anggota B / Rido)
- * App hanya:
- * 1. Memiliki state utama `applications` & `kaptenSkills` via useLocalStorage
- *    (Fitur 6 — persisten setelah refresh, TC 8).
- * 2. Menyediakan handler IMMUTABLE (map/filter/spread, tanpa .push()) untuk
- *    komponen milik A, B, dan C.
- * 3. Merender ConflictBanner DI ATAS halaman dari SELURUH data (TC 7).
- * 4. Mengelola alur Undo Delete (state `lastDeleted`, timer 5 dtk ada di
- *    UndoToast dengan useRef — Fitur 6).
- */
-
 type TabKey = "explorer" | "warroom" | "dashboard";
 
-/** Entry untuk alur Undo Delete: objek utuh + posisi asli di array */
 interface LastDeletedEntry {
   app: Application;
   index: number;
@@ -81,7 +61,6 @@ function createDefaultChecklist() {
   return DEFAULT_CHECKLIST_TEXTS.map((text) => ({ id: createId(), text, done: false }));
 }
 
-/** Type predicate untuk validasi file backup JSON (fitur bonus) */
 function isValidBackupData(
   value: unknown,
 ): value is { kaptenSkills: string[]; applications: Application[] } {
@@ -108,41 +87,32 @@ function isValidBackupData(
 }
 
 export default function App() {
-  // ==================== STATE UTAMA (persisten — Fitur 6) ====================
   const [applications, setApplications] = useLocalStorage<Application[]>("amg-applications", []);
   const [kaptenSkills, setKaptenSkills] = useLocalStorage<string[]>(
     "amg-kapten-skills",
     DEFAULT_KAPTEN_SKILLS,
   );
-  // BONUS: dark mode juga pakai useLocalStorage
   const [isDarkMode, setIsDarkMode] = useLocalStorage<boolean>("amg-dark-mode", false);
 
-  // ==================== STATE UI (tidak perlu persisten) ====================
   const [activeTab, setActiveTab] = useState<TabKey>("explorer");
   const [dataSource, setDataSource] = useState<DataSource>("remotive");
   const [showManualForm, setShowManualForm] = useState(false);
   const [detailAppId, setDetailAppId] = useState<string | null>(null);
   const [lastDeleted, setLastDeleted] = useState<LastDeletedEntry | null>(null);
 
-  // BONUS Dark Mode: sinkronkan class pada <html> dengan CSS variables
   useEffect(() => {
     document.documentElement.classList.toggle("dark", isDarkMode);
   }, [isDarkMode]);
 
-  // ==================== DERIVED STATE ====================
-  // Bentrok jadwal dihitung dari SELURUH applications (bukan hasil filter) —
-  // inilah yang membuat banner tetap tampil meski filter War Room aktif (TC 7).
   const conflicts = useMemo(() => findScheduleConflicts(applications), [applications]);
   const detailApp = applications.find((app) => app.id === detailAppId) ?? null;
 
-  // ==================== SKILL KAPTEN (Fitur 1) ====================
   const addSkill = useCallback(
     (rawSkill: string): OperationResult => {
       const skill = rawSkill.trim();
       if (skill === "") {
         return { ok: false, error: "Skill tidak boleh kosong." };
       }
-      // Anti-duplikat skill, case-insensitive (aturan soal)
       if (kaptenSkills.some((item) => item.toLowerCase() === skill.toLowerCase())) {
         return {
           ok: false,
@@ -162,7 +132,6 @@ export default function App() {
     [setKaptenSkills],
   );
 
-  // ==================== ANTI-DUPLIKAT LAMARAN (aturan main soal) ====================
   const isDuplicateApplication = useCallback(
     (company: string, role: string): boolean => {
       return applications.some(
@@ -174,10 +143,8 @@ export default function App() {
     [applications],
   );
 
-  // ==================== BUAT LAMARAN (Fitur 1 & 2) ====================
   const addApplicationFromForm = useCallback(
     (input: NewApplicationInput): OperationResult => {
-      // Validasi kedua di level App (pertama ada di modal) — belt & suspenders
       if (isDuplicateApplication(input.company, input.role)) {
         return {
           ok: false,
@@ -239,14 +206,12 @@ export default function App() {
     [isDuplicateApplication, setApplications],
   );
 
-  // ==================== TRANSISI STATUS (Fitur 4 — dua lapis validasi) ====================
   const moveStatus = useCallback(
     (appId: string, to: ApplicationStatus, data: TransitionData): OperationResult => {
       const current = applications.find((app) => app.id === appId);
       if (current === undefined) {
         return { ok: false, error: "Lamaran tidak ditemukan." };
       }
-      // LAPIS validasi ke-2: state machine (ke-1 ada di AppDetailModal)
       if (!canTransition(current.status, to)) {
         return {
           ok: false,
@@ -261,8 +226,6 @@ export default function App() {
       setApplications((prev) =>
         prev.map((app) => {
           if (app.id !== appId) return app;
-          // IMMUTABLE: objek baru via spread, field kondisional hanya diisi
-          // saat pindah ke status yang mensyaratkannya (aturan soal)
           return {
             ...app,
             status: to,
@@ -278,7 +241,6 @@ export default function App() {
             workMode:
               to === "OFFER" && data.workMode !== undefined ? data.workMode : app.workMode,
             lastUpdatedAt: new Date().toISOString(),
-            // Activity log otomatis untuk setiap perpindahan status (Fitur 4)
             activityLogs: [
               ...app.activityLogs,
               buildLog(`Status berubah: ${current.status} → ${to}.`),
@@ -291,7 +253,6 @@ export default function App() {
     [applications, setApplications],
   );
 
-  // ==================== CHECKLIST (Fitur 4 — nested immutable) ====================
   const addChecklistItem = useCallback(
     (appId: string, rawText: string): OperationResult => {
       const text = rawText.trim();
@@ -304,7 +265,6 @@ export default function App() {
             ? app
             : {
                 ...app,
-                // IMMUTABLE: spread array lama + item baru (DILARANG .push())
                 checklist: [...app.checklist, { id: createId(), text, done: false }],
               },
         ),
@@ -322,7 +282,6 @@ export default function App() {
             ? app
             : {
                 ...app,
-                // IMMUTABLE: map → objek item baru, properti asli tidak diubah langsung
                 checklist: app.checklist.map((item) =>
                   item.id === itemId ? { ...item, done: !item.done } : item,
                 ),
@@ -346,7 +305,6 @@ export default function App() {
     [setApplications],
   );
 
-  // ==================== ACTIVITY LOG MANUAL & SIMULASI GHOSTING ====================
   const addManualNote = useCallback(
     (appId: string, rawMessage: string): OperationResult => {
       const message = rawMessage.trim();
@@ -379,7 +337,6 @@ export default function App() {
             ? app
             : {
                 ...app,
-                // Mundurkan lastUpdatedAt 15 hari → badge Rawan Ghosting muncul (TC 6)
                 lastUpdatedAt: new Date(
                   Date.now() - GHOSTING_SIMULATION_DAYS * 24 * 60 * 60 * 1000,
                 ).toISOString(),
@@ -396,7 +353,6 @@ export default function App() {
     [setApplications],
   );
 
-  // ==================== HAPUS + UNDO DELETE (Fitur 6) ====================
   const deleteApplication = useCallback(
     (appId: string) => {
       const index = applications.findIndex((app) => app.id === appId);
@@ -405,7 +361,6 @@ export default function App() {
       if (detailAppId === appId) {
         setDetailAppId(null);
       }
-      // Objek utuh disimpan (checklist & activityLogs ikut) — Undo mengembalikan utuh
       setLastDeleted({ app: removed, index });
       setApplications((prev) => prev.filter((app) => app.id !== appId));
     },
@@ -416,16 +371,15 @@ export default function App() {
     if (lastDeleted === null) return;
     const restoreIndex = Math.min(lastDeleted.index, applications.length);
     setApplications((prev) => {
-      const next = [...prev]; // salinan dulu, lalu sisipkan pada posisi asli
+      const next = [...prev];
       next.splice(restoreIndex, 0, lastDeleted.app);
       return next;
     });
-    setLastDeleted(null); // → UndoToast membersihkan timernya sendiri (cleanup)
+    setLastDeleted(null);
   }, [lastDeleted, applications.length, setApplications]);
 
   const dismissUndo = useCallback(() => setLastDeleted(null), []);
 
-  // ==================== BONUS: EXPORT / IMPORT BACKUP JSON ====================
   const exportBackup = useCallback(() => {
     const payload = {
       app: "Aku Mw Magang",
@@ -465,7 +419,6 @@ export default function App() {
 
   const openDetail = useCallback((appId: string) => setDetailAppId(appId), []);
 
-  // ==================== RENDER ====================
   return (
     <div className="app-shell">
       <header className="app-header">
@@ -509,7 +462,7 @@ export default function App() {
               if (file !== undefined) {
                 void importBackup(file);
               }
-              event.target.value = ""; // reset agar file yang sama bisa diimpor ulang
+              event.target.value = "";
             }}
           />
           <label htmlFor="import-backup" className="btn btn-ghost btn-small" title="Bonus: import backup JSON">
@@ -555,7 +508,6 @@ export default function App() {
         </button>
       </nav>
 
-      {/* Banner bentrok: dirender DI ATAS halaman & di luar filter (Fitur 3 / TC 7) */}
       <ConflictBanner conflicts={conflicts} onOpenDetail={openDetail} />
 
       <main className="main-content">
@@ -596,14 +548,12 @@ export default function App() {
         </p>
       </footer>
 
-      {/* Toast Undo — timer 5 detik dikelola internal dengan useRef (Fitur 6) */}
       <UndoToast
         deletedApp={lastDeleted?.app ?? null}
         onUndo={undoDelete}
         onExpire={dismissUndo}
       />
 
-      {/* Fitur 2: form tambah lamaran manual */}
       <ManualAppModal
         open={showManualForm}
         applications={applications}
@@ -611,7 +561,6 @@ export default function App() {
         onSubmit={addApplicationFromForm}
       />
 
-      {/* Fitur 4 & 5: detail lamaran (state machine, checklist, log, timer) */}
       {detailApp !== null && (
         <AppDetailModal
           app={detailApp}

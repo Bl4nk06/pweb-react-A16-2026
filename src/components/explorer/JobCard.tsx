@@ -2,19 +2,6 @@ import { Banknote, Building2, Check, MapPin, Plus, X } from "lucide-react";
 import type { JobListing, SkillMatchResult } from "../../types/internship";
 import { computeSkillMatch } from "../../utils/skillMatch";
 
-/**
- * ============================================================
- * JobCard — 1 LOWONGAN di Eksplorasi (Fitur 1, bagian Anggota A / Rafi)
- * ============================================================
- * - Match Score % dengan badge berwarna:
- *     HIJAU  >= 70%   KUNING 40–69%   MERAH < 40%
- * - Skill cocok (hijau) vs missing skills (merah) — dihitung langsung
- *   oleh computeSkillMatch (derived, bukan disimpan di state).
- * - Tombol "Simpan ke Wishlist" otomatis disabled jadi "Sudah Dilamar"
- *   jika pasangan company + role sudah ada di daftar lamaran (TC 4).
- *
- * Kepemilikan file: Anggota A (Rafi).
- */
 interface JobCardProps {
   job: JobListing;
   kaptenSkills: string[];
@@ -22,7 +9,6 @@ interface JobCardProps {
   onSave: (job: JobListing) => void;
 }
 
-/** Pemetaan skor → kelas warna badge (aturan warna dari soal) */
 function matchBadgeClass(score: number): string {
   if (score >= 70) return "badge-match green";
   if (score >= 40) return "badge-match yellow";
